@@ -1,0 +1,30 @@
+name: Cache Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Restore cache
+        id: my-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/myapp
+          key: cache-d1ce807
+
+      - name: Create dummy dependency if cache missed
+        if: steps.my-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.cache/myapp
+          echo "deps installed" > ~/.cache/myapp/deps.txt
+
+      - name: prime-cache-d1ce807
+        run: echo "Cache hit = ${{ steps.my-cache.outputs.cache-hit }}"
